@@ -43,8 +43,8 @@
       <nav aria-label="Review Sections">
         <div class="nav-tabs" role="tablist">
           <button type="button" role="tab" class="tab-btn" id="tabbtn-styles" aria-selected="true" aria-controls="panel-styles" data-tab="styles">
-            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="6" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="6" rx="1.2"/><rect x="2.5" y="11.5" width="6.5" height="5" rx="1.2"/><rect x="11" y="11.5" width="6.5" height="5" rx="1.2"/></svg>
-            13-Style Comparison Lab
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2"/><circle cx="10" cy="10" r="2.6"/></svg>
+            13 Visual Styles
             <span class="tab-count">13</span>
           </button>
           <button type="button" role="tab" class="tab-btn" id="tabbtn-film" aria-selected="false" aria-controls="panel-film" data-tab="film">
@@ -68,53 +68,82 @@
   </header>
 
   <main class="workspace">
-    <!-- TAB 1: 13-STYLE VISUAL COMPARISON LAB -->
+    <!-- TAB 1: SINGLE-STAGE 13-STYLE VIEWER -->
     <section id="panel-styles" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-styles">
       <div class="control-bar">
         <div class="control-row">
-          <div class="btn-cluster" role="group" aria-label="Select Shot to Compare">
+          <div class="btn-cluster" role="group" aria-label="Select Scene">
             <span class="cluster-label">Scene:</span>
             <button type="button" class="btn btn-active" id="btnShot01" data-shot="01">Shot 01 · Voyaging &amp; Canoe Plants (0:00–0:09)</button>
             <button type="button" class="btn" id="btnShot12" data-shot="12b">Shot 12B · Mai Uka a i Kai Panorama (2:36–2:42)</button>
           </div>
-          <div class="btn-cluster" role="group" aria-label="Playback and Media Mode">
+          <div class="btn-cluster" role="group" aria-label="Media Format">
             <button type="button" class="btn btn-active" id="btnModeVideo">1080p Motion Video</button>
-            <button type="button" class="btn" id="btnModeKfA">Still Keyframe A</button>
-            <button type="button" class="btn" id="btnModeKfB">Still Keyframe B (01B)</button>
-            <button type="button" class="btn" id="btnSyncRestart">
-              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 101.5-3.8L4 8"/><path d="M4 4.5V8h3.5"/></svg>
-              Sync 0:00
-            </button>
-            <button type="button" class="btn" id="btnPlayPauseAll">
-              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5v9M13 5.5v9"/></svg>
-              <span id="lblPlayPauseAll">Pause All</span>
-            </button>
+            <button type="button" class="btn" id="btnModeKfA">Still Keyframe (01A)</button>
+            <button type="button" class="btn" id="btnModeKfB">Still Keyframe (01B)</button>
           </div>
-        </div>
-
-        <div class="control-row">
-          <div class="btn-cluster" role="group" aria-label="Filter Visual Styles">
-            <span class="cluster-label">Compare View:</span>
-            <button type="button" class="btn btn-sm btn-active" data-preset="featured9">Baseline Top 3 + 6 New (9)</button>
-            <button type="button" class="btn btn-sm" data-preset="ab">A/B Side-by-Side (2-Up)</button>
-            <button type="button" class="btn btn-sm" data-preset="top3">Baseline Top 3</button>
-            <button type="button" class="btn btn-sm" data-preset="new6">6 New Craft &amp; Graphic Media</button>
-            <button type="button" class="btn btn-sm" data-preset="physical">Tactile Physical Craft (7)</button>
-            <button type="button" class="btn btn-sm" data-preset="graphic">2D Print, Ink &amp; Paint (5)</button>
-            <button type="button" class="btn btn-sm" data-preset="all">All 13 Styles</button>
-          </div>
-          <span class="cluster-label">Click 1st, 2nd, or 3rd on any tile to cast your style vote.</span>
-        </div>
-
-        <div class="ab-picker" id="abPickerRow" hidden>
-          <label class="cluster-label" for="selAbLeft">Left Stage:</label>
-          <select id="selAbLeft"></select>
-          <label class="cluster-label" for="selAbRight">Right Stage:</label>
-          <select id="selAbRight"></select>
         </div>
       </div>
 
-      <div id="styleGrid" class="style-grid"></div>
+      <div class="single-style-layout">
+        <!-- Main Single-Video Screening Panel -->
+        <div class="panel single-stage-panel">
+          <div class="stage-top-bar">
+            <div class="stage-title-group">
+              <div class="stage-eyebrow">
+                <span class="num" id="stageIndexLabel">Style 1 of 13</span>
+                <span class="tag-pill seed" id="stageCohortPill">Baseline #1</span>
+              </div>
+              <h2 id="stageStyleTitle" class="stage-heading">Cut-Paper Lightbox Diorama</h2>
+              <p id="stageStyleMedium" class="tile-sub">Stacked deckle-edge mulberry &amp; bark paper planes with backlit translucent vellum</p>
+            </div>
+            <div class="btn-cluster" role="group" aria-label="Step Through Styles">
+              <button type="button" class="btn" id="btnPrevStyle" title="Previous visual style (Left Arrow)">
+                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 5l-5 5 5 5"/></svg>
+                Previous
+              </button>
+              <button type="button" class="btn" id="btnNextStyle" title="Next visual style (Right Arrow)">
+                Next
+                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 5l5 5-5 5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="single-media-frame">
+            <video id="singleStyleVideo" src="media/styles/Heeia_CutPaperDiorama_Shot01_1080p.mp4" loop muted playsinline preload="metadata" controls></video>
+            <img id="singleStyleImg" src="media/keyframes/styles/papercut_01a.webp" alt="Cut-Paper Lightbox Diorama keyframe" hidden />
+          </div>
+
+          <p id="stageStyleStrength" class="stage-strength">
+            Physical depth planes and cast drop-shadows clarify stepped loʻi kalo elevation and fluted Koʻolau topography.
+          </p>
+
+          <div class="stage-review-bar">
+            <div class="rank-btns" role="group" aria-label="Rank Current Visual Style">
+              <span class="cluster-label">Your Vote for This Style:</span>
+              <button type="button" class="rank-btn" id="btnStageRank1" data-stage-rank="1">1st Choice</button>
+              <button type="button" class="rank-btn" id="btnStageRank2" data-stage-rank="2">2nd Choice</button>
+              <button type="button" class="rank-btn" id="btnStageRank3" data-stage-rank="3">3rd Choice</button>
+            </div>
+          </div>
+
+          <div class="field-stack" style="margin-top: 12px;">
+            <label for="inpStageStyleNote">
+              <span id="lblStageStyleNote">Optional Note on Cut-Paper Lightbox (saves automatically to your ballot)</span>
+              <input type="text" id="inpStageStyleNote" placeholder="What works well or feels off in this visual style?" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Clean 13-Style Selector List (Zero Video Thumbnails) -->
+        <aside class="panel style-directory-panel" aria-label="Choose a Visual Style">
+          <div class="directory-header">
+            <h2>Choose a Style (<span class="num">13</span>)</h2>
+            <p class="tile-strength">Select any visual medium below—or use <strong>Previous / Next</strong>—to view one style at a time.</p>
+          </div>
+          <ul id="styleRosterList" class="style-roster" role="listbox" aria-label="13 Visual Styles"></ul>
+        </aside>
+      </div>
     </section>
 
     <!-- TAB 2: FULL 2:47 BILINGUAL FILM & TIMECODED REVIEW -->

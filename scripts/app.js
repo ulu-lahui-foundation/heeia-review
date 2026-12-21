@@ -31,22 +31,14 @@
   let importedRollup = loadStoredRollup();
   let remoteAggregate = null;
 
-  // Comparison Lab State
+  // Single-Style Viewer State
   let curTab = "styles";
   let curShot = "01"; // '01' | '12b'
   let curMediaMode = "video"; // 'video' | 'kfA' | 'kfB'
-  let curPreset = "featured9";
-  let soloStyleId = null;
-  let abLeftId = "papercut";
-  let abRightId = "sand";
-  let audioStyleId = "papercut";
-  let globalPaused = false;
+  let curStyleIdx = 0; // index into DATA.styles (0..12), shows ONE video at a time
   let curEditionId = "en";
   let curMatrixFrame = "kf01a";
   let dialogTargetFrame = null;
-
-  const videoEls = {};
-  const imgEls = {};
 
   function loadStoredBallot() {
     try {
@@ -161,27 +153,23 @@
 
     // Pause inactive media so audio/CPU never collide
     const mainFilm = document.getElementById("mainFilmPlayer");
+    const singleVid = document.getElementById("singleStyleVideo");
     if (tabId !== "styles") {
-      Object.values(videoEls).forEach((v) => v.pause());
+      if (singleVid) singleVid.pause();
     } else {
       if (mainFilm) mainFilm.pause();
-      refreshStyleGridVisibility();
+      if (curMediaMode === "video" && singleVid) {
+        singleVid.play().catch(() => {});
+      }
     }
     if (tabId === "ballot") {
       renderLeaderboard();
     }
   }
 
-  // --- TAB 1: 13-STYLE COMPARISON STUDIO ---
-  function visibleStyleIds() {
-    if (soloStyleId) return [soloStyleId];
-    if (curPreset === "ab") return [abLeftId, abRightId];
-    if (curPreset === "top3") return DATA.styles.filter((s) => s.cohort === "top3").map((s) => s.id);
-    if (curPreset === "new6") return DATA.styles.filter((s) => s.cohort === "new6").map((s) => s.id);
-    if (curPreset === "featured9") return DATA.styles.filter((s) => s.cohort === "top3" || s.cohort === "new6").map((s) => s.id);
-    if (curPreset === "physical") return DATA.styles.filter((s) => s.family === "physical").map((s) => s.id);
-    if (curPreset === "graphic") return DATA.styles.filter((s) => s.family === "graphic").map((s) => s.id);
-    return DATA.styles.map((s) => s.id);
+  // --- TAB 1: SINGLE-VIDEO 13-STYLE VIEWER ---
+  function currentStyle() {
+    return DATA.styles[curStyleIdx] || DATA.styles[0];
   }
 
   function currentKeyframeForStyle(s) {
@@ -189,118 +177,149 @@
     return curMediaMode === "kfB" ? s.kf01b : s.kf01a;
   }
 
-  function buildStyleTiles() {
-    const grid = document.getElementById("styleGrid");
-    grid.innerHTML = "";
+  function buildStyleRoster() {
+    const ul = document.getElementById("styleRosterList");
+    ul.innerHTML = "";
 
-    const selLeft = document.getElementById("selAbLeft");
-    const selRight = document.getElementById("selAbRight");
-    selLeft.innerHTML = "";
-    selRight.innerHTML = "";
+    DATA.styles.forEach((s, idx) => {
+      const li = document.createElement("li");
+      li.className = "style-roster-item";
 
-    DATA.styles.forEach((s) => {
-      const optL = new Option(s.title, s.id, false, s.id === abLeftId);
-      const optR = new Option(s.title, s.id, false, s.id === abRightId);
-      selLeft.add(optL);
-      selRight.add(optR);
+      let cohortLabel = "Reference";
+      if (s.authorSeedRank) cohortLabel = "Baseline #" + s.authorSeedRank;
+      else if (s.cohort === "new6") cohortLabel = "New Study";
 
-      const art = document.createElement("article");
-      art.className = "style-tile";
-      art.id = "tile-" + s.id;
-
-      let pillClass = "tag-pill";
-      let pillText = "Preserved Reference";
-      if (s.authorSeedRank) {
-        pillClass = "tag-pill seed";
-        pillText = "Baseline #" + s.authorSeedRank;
-      } else if (s.cohort === "new6") {
-        pillClass = "tag-pill new6";
-        pillText = "New Craft Study";
-      }
-
-      art.innerHTML = `
-        <div class="tile-header">
-          <div>
-            <h3 class="tile-title">${s.title}</h3>
-            <div class="tile-sub">${s.medium}</div>
-          </div>
-          <span class="${pillClass}">${pillText}</span>
-        </div>
-        <div class="tile-media">
-          <video id="vid-${s.id}" src="${s.s01}" loop muted playsinline preload="metadata" controls></video>
-          <img id="img-${s.id}" src="${s.kf01a}" alt="${s.title} keyframe" loading="lazy" hidden />
-        </div>
-        <div class="tile-body">
-          <p class="tile-strength">${s.strength}</p>
-          <div class="vote-strip">
-            <div class="rank-btns" role="group" aria-label="Rank ${s.shortName}">
-              <button type="button" class="rank-btn" data-rank="1" data-style="${s.id}">1st Choice</button>
-              <button type="button" class="rank-btn" data-rank="2" data-style="${s.id}">2nd</button>
-              <button type="button" class="rank-btn" data-rank="3" data-style="${s.id}">3rd</button>
-            </div>
-            <div class="btn-cluster">
-              <button type="button" class="btn btn-sm" data-audio="${s.id}" title="Listen to audio on this tile">Audio</button>
-              <button type="button" class="btn btn-sm" data-note-toggle="${s.id}">Note</button>
-              <button type="button" class="btn btn-sm" data-solo="${s.id}">Solo</button>
-            </div>
-          </div>
-          <div class="tile-note-box" id="notebox-${s.id}" hidden>
-            <input type="text" id="noteinp-${s.id}" placeholder="Note on ${s.shortName} (saved automatically)..." />
-          </div>
-        </div>
+      li.innerHTML = `
+        <button type="button" role="option" class="style-roster-btn" id="roster-btn-${s.id}" data-style-idx="${idx}" aria-selected="${idx === curStyleIdx ? "true" : "false"}">
+          <span class="roster-main">
+            <span class="roster-name"><span class="num">${idx + 1}.</span> ${escapeHtml(s.title)}</span>
+            <span class="roster-meta">${escapeHtml(cohortLabel)} · ${escapeHtml(s.shortName)}</span>
+          </span>
+          <span class="roster-badges" id="roster-badges-${s.id}"></span>
+        </button>
       `;
+      ul.appendChild(li);
+    });
 
-      grid.appendChild(art);
-      videoEls[s.id] = art.querySelector("video");
-      imgEls[s.id] = art.querySelector("img");
+    ul.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-style-idx]");
+      if (!btn) return;
+      selectSingleStyle(Number(btn.dataset.styleIdx), true);
+    });
 
-      const noteInp = art.querySelector("#noteinp-" + s.id);
-      noteInp.value = activeBallot.styleNotes[s.id] || "";
-      if (noteInp.value) art.querySelector("#notebox-" + s.id).hidden = false;
-      noteInp.addEventListener("input", () => {
-        activeBallot.styleNotes[s.id] = noteInp.value;
-        saveOwnBallot();
+    // Wire stage rank buttons & auto-saved style note input
+    document.querySelectorAll("[data-stage-rank]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        assignStyleRank(currentStyle().id, Number(btn.dataset.stageRank));
       });
     });
 
-    grid.addEventListener("click", (e) => {
-      const rankBtn = e.target.closest("[data-rank]");
-      if (rankBtn) {
-        assignStyleRank(rankBtn.dataset.style, Number(rankBtn.dataset.rank));
-        return;
+    const noteInp = document.getElementById("inpStageStyleNote");
+    noteInp.addEventListener("input", () => {
+      const s = currentStyle();
+      activeBallot.styleNotes[s.id] = noteInp.value;
+      saveOwnBallot();
+    });
+  }
+
+  function selectSingleStyle(newIdx, preservePlayState) {
+    const total = DATA.styles.length;
+    curStyleIdx = ((newIdx % total) + total) % total;
+    renderSingleStage(preservePlayState);
+  }
+
+  function renderSingleStage(preservePlayState) {
+    const s = currentStyle();
+    const vid = document.getElementById("singleStyleVideo");
+    const img = document.getElementById("singleStyleImg");
+
+    document.getElementById("stageIndexLabel").textContent =
+      "Style " + (curStyleIdx + 1) + " of " + DATA.styles.length;
+
+    const pill = document.getElementById("stageCohortPill");
+    if (s.authorSeedRank) {
+      pill.className = "tag-pill seed";
+      pill.textContent = "Baseline #" + s.authorSeedRank;
+    } else if (s.cohort === "new6") {
+      pill.className = "tag-pill new6";
+      pill.textContent = "New Craft Study";
+    } else {
+      pill.className = "tag-pill";
+      pill.textContent = "Preserved Reference";
+    }
+
+    document.getElementById("stageStyleTitle").textContent = s.title;
+    document.getElementById("stageStyleMedium").textContent = s.medium;
+    document.getElementById("stageStyleStrength").textContent = s.strength;
+    document.getElementById("lblStageStyleNote").textContent =
+      "Optional Note on " + s.shortName + " (saves automatically to your ballot)";
+
+    const noteInp = document.getElementById("inpStageStyleNote");
+    if (document.activeElement !== noteInp) {
+      noteInp.value = (activeBallot.styleNotes && activeBallot.styleNotes[s.id]) || "";
+    }
+
+    document.getElementById("btnModeKfB").hidden = curShot === "12b";
+
+    const wantVideoSrc = curShot === "01" ? s.s01 : s.s12;
+    const wantImgSrc = currentKeyframeForStyle(s);
+
+    if (curMediaMode === "video") {
+      img.hidden = true;
+      vid.hidden = false;
+      const prevTime = preservePlayState ? (vid.currentTime || 0) : 0;
+      const wasPaused = preservePlayState ? vid.paused : false;
+      const wasMuted = vid.muted;
+      if (vid.getAttribute("src") !== wantVideoSrc) {
+        vid.setAttribute("src", wantVideoSrc);
+        vid.muted = wasMuted;
+        const restoreTime = () => {
+          if (prevTime > 0 && vid.duration && prevTime < vid.duration) {
+            vid.currentTime = prevTime;
+          }
+          if (!wasPaused && curTab === "styles") {
+            vid.play().catch(() => {});
+          }
+        };
+        vid.addEventListener("loadedmetadata", restoreTime, { once: true });
+      } else if (!wasPaused && curTab === "styles") {
+        vid.play().catch(() => {});
       }
-      const soloBtn = e.target.closest("[data-solo]");
-      if (soloBtn) {
-        const sid = soloBtn.dataset.solo;
-        soloStyleId = soloStyleId === sid ? null : sid;
-        refreshStyleGridVisibility();
-        return;
-      }
-      const audioBtn = e.target.closest("[data-audio]");
-      if (audioBtn) {
-        audioStyleId = audioBtn.dataset.audio;
-        refreshStyleGridVisibility();
-        showToast("Audio active on " + STYLES_BY_ID[audioStyleId].shortName);
-        return;
-      }
-      const noteToggle = e.target.closest("[data-note-toggle]");
-      if (noteToggle) {
-        const sid = noteToggle.dataset.noteToggle;
-        const box = document.getElementById("notebox-" + sid);
-        box.hidden = !box.hidden;
-        if (!box.hidden) document.getElementById("noteinp-" + sid).focus();
-      }
+    } else {
+      vid.pause();
+      vid.hidden = true;
+      img.hidden = false;
+      img.src = wantImgSrc;
+      img.alt = s.title + " keyframe";
+    }
+
+    // Highlight active roster row
+    DATA.styles.forEach((st, idx) => {
+      const btn = document.getElementById("roster-btn-" + st.id);
+      if (btn) btn.setAttribute("aria-selected", idx === curStyleIdx ? "true" : "false");
     });
 
-    selLeft.addEventListener("change", () => {
-      abLeftId = selLeft.value;
-      refreshStyleGridVisibility();
-      restartSync();
-    });
-    selRight.addEventListener("change", () => {
-      abRightId = selRight.value;
-      refreshStyleGridVisibility();
-      restartSync();
+    updateStageRankButtons();
+  }
+
+  function updateStageRankButtons() {
+    const b = activeBallot;
+    const cur = currentStyle();
+    document.getElementById("btnStageRank1").classList.toggle("active-r1", b.rank1 === cur.id);
+    document.getElementById("btnStageRank2").classList.toggle("active-r2", b.rank2 === cur.id);
+    document.getElementById("btnStageRank3").classList.toggle("active-r3", b.rank3 === cur.id);
+
+    DATA.styles.forEach((s) => {
+      const badgeWrap = document.getElementById("roster-badges-" + s.id);
+      if (!badgeWrap) return;
+      const parts = [];
+      if (b.styleNotes && b.styleNotes[s.id] && b.styleNotes[s.id].trim()) {
+        parts.push('<span class="tag-pill">Note</span>');
+      }
+      if (b.rank1 === s.id) parts.push('<span class="rank-pill r1">1st</span>');
+      else if (b.rank2 === s.id) parts.push('<span class="rank-pill r2">2nd</span>');
+      else if (b.rank3 === s.id) parts.push('<span class="rank-pill r3">3rd</span>');
+      badgeWrap.innerHTML = parts.join("");
     });
   }
 
@@ -317,59 +336,6 @@
     saveOwnBallot();
   }
 
-  function refreshStyleGridVisibility() {
-    const grid = document.getElementById("styleGrid");
-    const vis = new Set(visibleStyleIds());
-    grid.classList.toggle("solo-mode", Boolean(soloStyleId));
-    grid.classList.toggle("ab-mode", !soloStyleId && curPreset === "ab");
-    document.getElementById("abPickerRow").hidden = Boolean(soloStyleId) || curPreset !== "ab";
-
-    if (!vis.has(audioStyleId)) {
-      audioStyleId = [...vis][0] || "papercut";
-    }
-
-    const refVid = videoEls[[...vis][0]];
-    const refTime = refVid ? refVid.currentTime : 0;
-
-    DATA.styles.forEach((s) => {
-      const tile = document.getElementById("tile-" + s.id);
-      const on = vis.has(s.id);
-      tile.hidden = !on;
-
-      const v = videoEls[s.id];
-      const im = imgEls[s.id];
-      const soloBtn = tile.querySelector("[data-solo]");
-      const audioBtn = tile.querySelector("[data-audio]");
-      soloBtn.classList.toggle("btn-active", soloStyleId === s.id);
-      soloBtn.textContent = soloStyleId === s.id ? "Exit Solo" : "Solo";
-
-      if (curMediaMode === "video") {
-        v.hidden = false;
-        im.hidden = true;
-        if (on && curTab === "styles") {
-          const isAudio = s.id === audioStyleId;
-          v.muted = !isAudio;
-          audioBtn.classList.toggle("btn-active", isAudio);
-          if (v.paused && !globalPaused) {
-            v.currentTime = refTime;
-            v.play().catch(() => {});
-          }
-        } else {
-          v.muted = true;
-          v.pause();
-          audioBtn.classList.remove("btn-active");
-        }
-      } else {
-        v.pause();
-        v.hidden = true;
-        im.hidden = false;
-        im.src = currentKeyframeForStyle(s);
-      }
-    });
-
-    document.getElementById("btnModeKfB").hidden = curShot === "12b";
-  }
-
   function setComparisonShot(shotKey) {
     curShot = shotKey;
     if (curShot === "12b" && curMediaMode === "kfB") {
@@ -378,18 +344,7 @@
     }
     document.getElementById("btnShot01").classList.toggle("btn-active", shotKey === "01");
     document.getElementById("btnShot12").classList.toggle("btn-active", shotKey === "12b");
-
-    const vis = new Set(visibleStyleIds());
-    DATA.styles.forEach((s) => {
-      const v = videoEls[s.id];
-      v.src = shotKey === "01" ? s.s01 : s.s12;
-      v.currentTime = 0;
-      if (curMediaMode === "video" && vis.has(s.id) && !globalPaused && curTab === "styles") {
-        v.play().catch(() => {});
-      }
-      imgEls[s.id].src = currentKeyframeForStyle(s);
-    });
-    refreshStyleGridVisibility();
+    renderSingleStage(false);
   }
 
   function updateMediaModeButtons() {
@@ -397,34 +352,6 @@
     document.getElementById("btnModeKfA").classList.toggle("btn-active", curMediaMode === "kfA");
     document.getElementById("btnModeKfB").classList.toggle("btn-active", curMediaMode === "kfB");
     document.getElementById("btnModeKfA").textContent = curShot === "12b" ? "Still Keyframe (12B)" : "Still Keyframe (01A)";
-  }
-
-  function restartSync() {
-    globalPaused = false;
-    document.getElementById("lblPlayPauseAll").textContent = "Pause All";
-    const vis = new Set(visibleStyleIds());
-    DATA.styles.forEach((s) => {
-      const v = videoEls[s.id];
-      v.currentTime = 0;
-      if (curMediaMode === "video" && vis.has(s.id) && curTab === "styles") {
-        v.play().catch(() => {});
-      }
-    });
-  }
-
-  function togglePlayPauseAll() {
-    if (curMediaMode !== "video") return;
-    const vis = visibleStyleIds();
-    const ref = videoEls[vis[0]];
-    const willPlay = ref ? ref.paused : true;
-    globalPaused = !willPlay;
-    document.getElementById("lblPlayPauseAll").textContent = willPlay ? "Pause All" : "Play All";
-    const t = ref ? ref.currentTime : 0;
-    vis.forEach((id) => {
-      videoEls[id].currentTime = t;
-      if (willPlay) videoEls[id].play().catch(() => {});
-      else videoEls[id].pause();
-    });
   }
 
   // --- TAB 2: FULL 2:47 BILINGUAL FILM & TIMECODED REVIEW ---
@@ -721,22 +648,13 @@
   function refreshBallotUI() {
     const b = activeBallot;
 
-    // Update tile rank buttons & border state
-    DATA.styles.forEach((s) => {
-      const tile = document.getElementById("tile-" + s.id);
-      if (!tile) return;
-      tile.classList.toggle("ranked-1", b.rank1 === s.id);
-      tile.classList.toggle("ranked-2", b.rank2 === s.id);
-      tile.classList.toggle("ranked-3", b.rank3 === s.id);
-      const b1 = tile.querySelector('[data-rank="1"]');
-      const b2 = tile.querySelector('[data-rank="2"]');
-      const b3 = tile.querySelector('[data-rank="3"]');
-      b1.classList.toggle("active-r1", b.rank1 === s.id);
-      b2.classList.toggle("active-r2", b.rank2 === s.id);
-      b3.classList.toggle("active-r3", b.rank3 === s.id);
-      const ni = document.getElementById("noteinp-" + s.id);
-      if (ni && document.activeElement !== ni) ni.value = b.styleNotes[s.id] || "";
-    });
+    // Update single-stage rank buttons, roster badges & note box
+    updateStageRankButtons();
+    const cur = currentStyle();
+    const stageNoteInp = document.getElementById("inpStageStyleNote");
+    if (stageNoteInp && document.activeElement !== stageNoteInp) {
+      stageNoteInp.value = (b.styleNotes && b.styleNotes[cur.id]) || "";
+    }
 
     // Update Dock
     document.getElementById("dockR1").textContent = b.rank1 ? STYLES_BY_ID[b.rank1]?.shortName : "Unselected";
@@ -796,7 +714,7 @@
         kind: "style",
         sid,
         title: (STYLES_BY_ID[sid]?.title || sid) + " · Visual Style Note",
-        sub: "13-Style Comparison Lab",
+        sub: "13 Visual Styles",
         comment: txt
       });
     });
@@ -1247,7 +1165,7 @@
 
   // --- BOOTSTRAP ---
   function init() {
-    buildStyleTiles();
+    buildStyleRoster();
     initFilmSection();
     initStoryboardsSection();
     populateBallotSelects();
@@ -1270,37 +1188,41 @@
     document.getElementById("btnJumpSubmitTop").addEventListener("click", () => switchTab("ballot"));
     document.getElementById("btnDockOpenSubmit").addEventListener("click", () => switchTab("ballot"));
 
-    // Wire Comparison Lab Controls
+    // Wire Single-Video Style Viewer Controls
     document.getElementById("btnShot01").addEventListener("click", () => setComparisonShot("01"));
     document.getElementById("btnShot12").addEventListener("click", () => setComparisonShot("12b"));
+    document.getElementById("btnPrevStyle").addEventListener("click", () => selectSingleStyle(curStyleIdx - 1, true));
+    document.getElementById("btnNextStyle").addEventListener("click", () => selectSingleStyle(curStyleIdx + 1, true));
+
+    // Left/Right arrow stepping when viewing Tab 1 outside form fields/tabs
+    document.addEventListener("keydown", (e) => {
+      if (curTab !== "styles") return;
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "VIDEO") return;
+      if (document.activeElement && document.activeElement.classList.contains("tab-btn")) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        selectSingleStyle(curStyleIdx - 1, true);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        selectSingleStyle(curStyleIdx + 1, true);
+      }
+    });
 
     document.getElementById("btnModeVideo").addEventListener("click", () => {
       curMediaMode = "video";
       updateMediaModeButtons();
-      refreshStyleGridVisibility();
+      renderSingleStage(false);
     });
     document.getElementById("btnModeKfA").addEventListener("click", () => {
       curMediaMode = "kfA";
       updateMediaModeButtons();
-      refreshStyleGridVisibility();
+      renderSingleStage(false);
     });
     document.getElementById("btnModeKfB").addEventListener("click", () => {
       curMediaMode = "kfB";
       updateMediaModeButtons();
-      refreshStyleGridVisibility();
-    });
-
-    document.getElementById("btnSyncRestart").addEventListener("click", restartSync);
-    document.getElementById("btnPlayPauseAll").addEventListener("click", togglePlayPauseAll);
-
-    document.querySelectorAll("[data-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        soloStyleId = null;
-        curPreset = btn.dataset.preset;
-        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("btn-active"));
-        btn.classList.add("btn-active");
-        refreshStyleGridVisibility();
-      });
+      renderSingleStage(false);
     });
 
     document.getElementById("btnImportSharedBallot").addEventListener("click", () => {
@@ -1321,7 +1243,7 @@
     });
 
     refreshBallotUI();
-    refreshStyleGridVisibility();
+    renderSingleStage(false);
     checkHashSharedBallot();
     fetchRemoteAggregate();
   }
