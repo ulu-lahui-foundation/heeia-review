@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Heʻeia — Mai Uka a i Kai · Community &amp; Haumāna Visual Review</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- Shared Ballot Viewer Banner (shown when opening a #review=... link) -->
+  <aside id="sharedBallotBanner" class="shared-banner" hidden aria-live="polite">
+    <div class="shared-banner-inner">
+      <p id="sharedBallotSummary"></p>
+      <div class="btn-cluster">
+        <button type="button" class="btn btn-sm" id="btnImportSharedBallot">Add to Classroom / Community Rollup</button>
+        <button type="button" class="btn btn-sm" id="btnExitSharedBallot">Return to My Own Ballot</button>
+      </div>
+    </div>
+  </aside>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <h1>Heʻeia — Mai Uka a i Kai</h1>
+          <p class="brand-subtitle">
+            Community, kūpuna, kumu &amp; haumāna visual style lab and cultural review portal · Ulu Lāhui Foundation &amp; ʻĀina Interactive
+          </p>
+        </div>
+        <div class="header-meta">
+          <button type="button" class="btn" id="btnCopyPageLink">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 11.5l3-3"/><path d="M11 6.5l1.8-1.8a2.8 2.8 0 014 4L15 10.5"/><path d="M9 13.5l-1.8 1.8a2.8 2.8 0 01-4-4L5 9.5"/></svg>
+            Copy Review Site Link
+          </button>
+          <button type="button" class="btn btn-primary" id="btnJumpSubmitTop">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>
+            Review Ballot &amp; Submit
+          </button>
+        </div>
+      </div>
+
+      <nav aria-label="Review Sections">
+        <div class="nav-tabs" role="tablist">
+          <button type="button" role="tab" class="tab-btn" id="tabbtn-styles" aria-selected="true" aria-controls="panel-styles" data-tab="styles">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="6" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="6" rx="1.2"/><rect x="2.5" y="11.5" width="6.5" height="5" rx="1.2"/><rect x="11" y="11.5" width="6.5" height="5" rx="1.2"/></svg>
+            13-Style Comparison Lab
+            <span class="tab-count">13</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" id="tabbtn-film" aria-selected="false" aria-controls="panel-film" data-tab="film">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="M8.5 7.5l4.5 2.5-4.5 2.5V7.5z"/></svg>
+            Full 2:47 Bilingual Film
+            <span class="tab-count">3 Editions</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" id="tabbtn-storyboards" aria-selected="false" aria-controls="panel-storyboards" data-tab="storyboards">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M2.5 13l4.2-3.8 3.6 3.1 2.8-2.3 4.4 3.5"/><circle cx="7" cy="7" r="1.2"/></svg>
+            Storyboards &amp; Still Matrix
+            <span class="tab-count">78 Frames</span>
+          </button>
+          <button type="button" role="tab" class="tab-btn" id="tabbtn-ballot" aria-selected="false" aria-controls="panel-ballot" data-tab="ballot">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h10a1.5 1.5 0 011.5 1.5v10a1.5 1.5 0 01-1.5 1.5H5A1.5 1.5 0 013.5 15V5A1.5 1.5 0 015 3.5z"/><path d="M7 8h6M7 11.5h6M7 14.5h3.5"/></svg>
+            Submit Ballot &amp; 4K Masters
+            <span class="tab-count" id="navNotesBadge">0 Notes</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: 13-STYLE VISUAL COMPARISON LAB -->
+    <section id="panel-styles" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-styles">
+      <div class="control-bar">
+        <div class="control-row">
+          <div class="btn-cluster" role="group" aria-label="Select Shot to Compare">
+            <span class="cluster-label">Scene:</span>
+            <button type="button" class="btn btn-active" id="btnShot01" data-shot="01">Shot 01 · Voyaging &amp; Canoe Plants (0:00–0:09)</button>
+            <button type="button" class="btn" id="btnShot12" data-shot="12b">Shot 12B · Mai Uka a i Kai Panorama (2:36–2:42)</button>
+          </div>
+          <div class="btn-cluster" role="group" aria-label="Playback and Media Mode">
+            <button type="button" class="btn btn-active" id="btnModeVideo">1080p Motion Video</button>
+            <button type="button" class="btn" id="btnModeKfA">Still Keyframe A</button>
+            <button type="button" class="btn" id="btnModeKfB">Still Keyframe B (01B)</button>
+            <button type="button" class="btn" id="btnSyncRestart">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 101.5-3.8L4 8"/><path d="M4 4.5V8h3.5"/></svg>
+              Sync 0:00
+            </button>
+            <button type="button" class="btn" id="btnPlayPauseAll">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5v9M13 5.5v9"/></svg>
+              <span id="lblPlayPauseAll">Pause All</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="btn-cluster" role="group" aria-label="Filter Visual Styles">
+            <span class="cluster-label">Compare View:</span>
+            <button type="button" class="btn btn-sm btn-active" data-preset="featured9">Baseline Top 3 + 6 New (9)</button>
+            <button type="button" class="btn btn-sm" data-preset="ab">A/B Side-by-Side (2-Up)</button>
+            <button type="button" class="btn btn-sm" data-preset="top3">Baseline Top 3</button>
+            <button type="button" class="btn btn-sm" data-preset="new6">6 New Craft &amp; Graphic Media</button>
+            <button type="button" class="btn btn-sm" data-preset="physical">Tactile Physical Craft (7)</button>
+            <button type="button" class="btn btn-sm" data-preset="graphic">2D Print, Ink &amp; Paint (5)</button>
+            <button type="button" class="btn btn-sm" data-preset="all">All 13 Styles</button>
+          </div>
+          <span class="cluster-label">Click 1st, 2nd, or 3rd on any tile to cast your style vote.</span>
+        </div>
+
+        <div class="ab-picker" id="abPickerRow" hidden>
+          <label class="cluster-label" for="selAbLeft">Left Stage:</label>
+          <select id="selAbLeft"></select>
+          <label class="cluster-label" for="selAbRight">Right Stage:</label>
+          <select id="selAbRight"></select>
+        </div>
+      </div>
+
+      <div id="styleGrid" class="style-grid"></div>
+    </section>
+
+    <!-- TAB 2: FULL 2:47 BILINGUAL FILM & TIMECODED REVIEW -->
+    <section id="panel-film" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-film" hidden>
+      <div class="callout" style="margin-bottom: 16px;">
+        <strong>Cultural &amp; Linguistic Review Framing:</strong>
+        This 2:47 seamless-loop edition depicts an educational pre-contact Heʻeia watershed narrative from offshore voyaging to upland forest, stepped <em>loʻi kalo</em>, and coastal <em>loko kuapā</em>. All draft <strong>ʻŌlelo Hawaiʻi</strong> lower-third cards and WebVTT captions preserve <em>ʻokina</em> and <em>kahakō</em> and are <strong>flagged for fluent speaker and community practitioner review prior to classroom release</strong>.
+      </div>
+
+      <div class="film-layout">
+        <div class="panel">
+          <div class="control-row" style="margin-bottom: 12px;">
+            <div class="btn-cluster" id="filmEditionBtns" role="group" aria-label="Film Language Edition"></div>
+            <div class="btn-cluster" id="vttControls" hidden>
+              <label class="cluster-label" for="selVttTrack">Subtitles:</label>
+              <select id="selVttTrack">
+                <option value="en">English (.vtt)</option>
+                <option value="haw">ʻŌlelo Hawaiʻi Draft (.vtt)</option>
+                <option value="off">Subtitles Off</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="film-stage">
+            <video id="mainFilmPlayer" controls loop playsinline preload="metadata" src="media/film/Heeia_AI_English_1080p_Web.mp4">
+              <track id="trackEn" label="English" kind="subtitles" srclang="en" src="media/film/Heeia_AI_English.vtt" />
+              <track id="trackHaw" label="ʻŌlelo Hawaiʻi (Draft)" kind="subtitles" srclang="haw" src="media/film/Heeia_AI_Olelo_Hawaii.vtt" />
+            </video>
+          </div>
+
+          <p id="filmEditionDesc" class="tile-strength" style="margin: 0;"></p>
+        </div>
+
+        <div class="panel">
+          <h2>Pin a Timecoded Review Note</h2>
+          <p class="tile-strength">
+            Pause or click below at any moment in the 2:47 film to log feedback on cultural accuracy, <em>ʻŌlelo Hawaiʻi</em> phrasing, or shot transitions.
+          </p>
+
+          <div class="control-row" style="margin: 10px 0;">
+            <span class="tag-pill num" id="liveTimeBadge">0:00 · Chapter 01 · Moana</span>
+            <button type="button" class="btn btn-sm" id="btnLockCurrentTime">Pause &amp; Stamp Current Time</button>
+          </div>
+
+          <div class="caption-readout" id="activeChapterCaptionBox">
+            <div id="activeCapEn">MOANA / OPEN OCEAN · Oʻahu in sight — Polynesian voyagers reach the Hawaiian Islands.</div>
+            <div class="haw-line" id="activeCapHaw">KA MOANA · ʻIke ʻia ʻo Oʻahu — Hōʻea mai nā hoʻokele waʻa o Polenekia i Hawaiʻi nei.</div>
+          </div>
+
+          <form id="timecodeNoteForm" class="field-stack">
+            <label>
+              Review Category
+              <select id="selNoteCategory">
+                <option value="Cultural & Historical Accuracy">Cultural &amp; Historical Accuracy</option>
+                <option value="ʻŌlelo Hawaiʻi & Diacritics">ʻŌlelo Hawaiʻi &amp; Diacritics (ʻokina / kahakō)</option>
+                <option value="Visual Pacing / Shot Transition">Visual Pacing / Shot Transition</option>
+                <option value="Classroom & Haumāna Pedagogy">Classroom &amp; Haumāna Pedagogy</option>
+                <option value="Affirmation / Keep As-Is">Affirmation / Keep As-Is</option>
+              </select>
+            </label>
+            <label>
+              Observation or Suggested Correction
+              <textarea id="txtNoteBody" rows="3" placeholder="Example: At 1:16 on the ʻauwai card, consider phrasing... or kuapā capstones look accurate here."></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+              Save Timecoded Note to Ballot
+            </button>
+          </form>
+
+          <h3>Your Saved Notes (<span id="filmNotesCount" class="num">0</span>)</h3>
+          <ul id="filmNotesList" class="ledger-list"></ul>
+        </div>
+      </div>
+
+      <div class="panel chapter-grid">
+        <h2>Mai Uka a i Kai · 12-Chapter Watershed Scrubber &amp; Review Prompts</h2>
+        <ul id="chapterLedger" class="ledger-list"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 3: 39-FRAME STORYBOARD DECK & 13-STYLE STILL MATRIX -->
+    <section id="panel-storyboards" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-storyboards" hidden>
+      <div class="control-bar">
+        <div class="control-row">
+          <div class="btn-cluster" role="group" aria-label="Storyboard Gallery Mode">
+            <button type="button" class="btn btn-active" id="btnSbFull39">Full 12-Chapter Storyboard Deck (39 Keyframes)</button>
+            <button type="button" class="btn" id="btnSbMatrix13">13-Style Keyframe Still Matrix (39 Restyled Plates)</button>
+          </div>
+          <div class="btn-cluster" id="matrixShotFilter" hidden>
+            <span class="cluster-label">Matrix Frame:</span>
+            <button type="button" class="btn btn-sm btn-active" data-mframe="kf01a">Shot 01A · Oʻahu in Sight</button>
+            <button type="button" class="btn btn-sm" data-mframe="kf01b">Shot 01B · Canoe Plants</button>
+            <button type="button" class="btn btn-sm" data-mframe="kf12b">Shot 12B · Mai Uka a i Kai Panorama</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="storyboardFullContainer"></div>
+      <div id="storyboardMatrixContainer" hidden></div>
+    </section>
+
+    <!-- TAB 4: SUBMIT BALLOT, CLASSROOM ROLLUP & 4K DOWNLOADS -->
+    <section id="panel-ballot" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-ballot" hidden>
+      <div class="ballot-layout">
+        <div class="panel">
+          <h2>Your Community &amp; Haumāna Review Ballot</h2>
+          <p class="tile-strength">
+            No login required. Everything you select or type saves automatically in your browser until you clear it. Submit to the shared sheet (when connected) or send in one click via email, shareable link, or CSV.
+          </p>
+
+          <div class="field-stack" style="margin-top: 14px;">
+            <div class="form-grid-2">
+              <label>
+                Your Name (or Initials / Class Group)
+                <input type="text" id="inpReviewerName" placeholder="e.g., Kumu Leilani or Period 3 Group B" />
+              </label>
+              <label>
+                Role / Perspective
+                <select id="selReviewerRole">
+                  <option value="Community Member">Community Member</option>
+                  <option value="Kūpuna / Cultural Practitioner">Kūpuna / Cultural Practitioner</option>
+                  <option value="Kumu / Educator">Kumu / Educator</option>
+                  <option value="Haumāna / Student">Haumāna / Student</option>
+                  <option value="Fluent ʻŌlelo Hawaiʻi Reviewer">Fluent ʻŌlelo Hawaiʻi Reviewer</option>
+                  <option value="Project / Research Partner">Project / Research Partner</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              School, Hālau, Fishpond / Loʻi Hui, or Affiliation (Optional)
+              <input type="text" id="inpAffiliation" placeholder="e.g., Heʻeia educator, Kumuola, Kamehameha Schools..." />
+            </label>
+
+            <div class="form-grid-2">
+              <label>
+                1st Choice Visual Style (3 pts)
+                <select id="selBallotRank1"></select>
+              </label>
+              <label>
+                2nd Choice Visual Style (2 pts)
+                <select id="selBallotRank2"></select>
+              </label>
+              <label>
+                3rd Choice Visual Style (1 pt)
+                <select id="selBallotRank3"></select>
+              </label>
+            </div>
+
+            <label>
+              How should visual styles be used for the full 2:47 film &amp; student tool?
+              <select id="selScopePref">
+                <option value="Render the entire 2:47 film in my #1 style">Render the entire 2:47 film in my #1 chosen style</option>
+                <option value="Produce 2 contrasting editions (e.g., tactile craft + photoreal)">Produce 2 contrasting full-film editions (e.g., craft + photoreal)</option>
+                <option value="Let students choose from 3-4 curated Hawaiian craft styles in the app">Let students pick from 3–4 curated Hawaiian craft styles in the app</option>
+                <option value="Blend styles by chapter (e.g., kapa/sand prologue into living valley)">Blend styles by chapter (e.g., kapa/sand prologue into living valley)</option>
+              </select>
+            </label>
+
+            <label>
+              Overall Reflection (What resonated most? What feels jarring or needs cultural care?)
+              <textarea id="txtOverallReflection" rows="4" placeholder="Share your thoughts on visual storytelling, emotional feel, cultural details, or how haumāna will respond..."></textarea>
+            </label>
+          </div>
+
+          <div class="action-grid">
+            <button type="button" class="btn btn-jade" id="btnSubmitWebhook">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10l13-6-4 13-3-5-6-2z"/></svg>
+              <span id="lblSubmitWebhook">Submit to Shared Google Sheet</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnEmailBallot">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="1.8"/><path d="M3 5.5l7 5 7-5"/></svg>
+              Send 1-Click Email Ballot
+            </button>
+            <button type="button" class="btn" id="btnCopyBallotLink">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 11.5l3-3"/><path d="M11 6.5l1.8-1.8a2.8 2.8 0 014 4L15 10.5"/><path d="M9 13.5l-1.8 1.8a2.8 2.8 0 01-4-4L5 9.5"/></svg>
+              Copy Shareable Ballot Link
+            </button>
+            <button type="button" class="btn" id="btnDownloadCsv">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5v9.5M6.5 9.5L10 13l3.5-3.5"/><path d="M4 15.5h12"/></svg>
+              Download CSV Ballot
+            </button>
+            <button type="button" class="btn" id="btnDownloadJson">Download JSON</button>
+          </div>
+
+          <p id="webhookStatusMsg" class="tile-strength" style="margin-top: 10px;"></p>
+
+          <h3>All Pinned Shot, Storyboard &amp; Style Notes on Your Ballot</h3>
+          <ul id="ballotAllNotesList" class="ledger-list"></ul>
+        </div>
+
+        <div class="field-stack" style="gap: 20px;">
+          <!-- Live Shared Sheet Tally & Multi-Ballot Rollup -->
+          <div class="panel">
+            <h2>Community &amp; Classroom Style Leaderboard</h2>
+            <p class="tile-strength" id="tallySubtitle">
+              Combines live Google Sheet tallies (when connected) with any shared <code>#review=...</code> links or CSV/JSON ballots imported below (1st = 3 pts, 2nd = 2 pts, 3rd = 1 pt).
+            </p>
+            <ul id="leaderboardList" class="ledger-list"></ul>
+
+            <details style="margin-top: 14px;">
+              <summary style="cursor: pointer; font-weight: 600; color: var(--wai-cerulean);">
+                Organizer Tools: Merge Classroom Links / Files or Connect Google Sheet Webhook
+              </summary>
+              <div class="field-stack" style="margin-top: 12px;">
+                <label>
+                  Paste one or more Shareable Ballot Links (<code>#review=...</code>) from students/reviewers
+                  <textarea id="txtImportLinks" rows="2" placeholder="Paste shared URLs here, one per line..."></textarea>
+                </label>
+                <div class="btn-cluster">
+                  <button type="button" class="btn btn-sm" id="btnMergeLinks">Merge Pasted Ballot Links</button>
+                  <label class="btn btn-sm" style="margin: 0; cursor: pointer;">
+                    Import JSON Ballots
+                    <input type="file" id="inpImportJsonFiles" accept=".json,application/json" multiple hidden />
+                  </label>
+                  <button type="button" class="btn btn-sm" id="btnExportMasterRollup">Export Combined Rollup CSV</button>
+                </div>
+
+                <hr style="border: none; border-top: 1px solid var(--paper-edge); width: 100%; margin: 6px 0;" />
+
+                <label>
+                  Pluggable Google Apps Script Web App URL (<code>https://script.google.com/macros/s/.../exec</code>)
+                  <input type="url" id="inpWebhookOverride" placeholder="Paste deployed Google Apps Script Web App URL..." />
+                </label>
+                <div class="btn-cluster">
+                  <button type="button" class="btn btn-sm btn-primary" id="btnSaveWebhookOverride">Save &amp; Test Live Sheet Connection</button>
+                  <button type="button" class="btn btn-sm" id="btnCopyAppsScript">Copy Ready-Made Google Apps Script (Code.gs)</button>
+                </div>
+                <p class="tile-strength" style="margin: 0;">
+                  To make the webhook permanent for all visitors, set <code>webhookUrl</code> in <code>site-config.js</code> in the repository.
+                </p>
+              </div>
+            </details>
+          </div>
+
+          <!-- Archival 4K & 1080p Downloads -->
+          <div class="panel">
+            <h2>Archival 4K UHD &amp; Offline Screening Downloads</h2>
+            <p class="tile-strength">
+              High-bitrate master files for offline classroom projection, editing, and fluent speaker subtitle review.
+            </p>
+            <ul id="downloadsLedger" class="ledger-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Ballot Dock -->
+  <footer class="ballot-dock" aria-label="Your Live Style Ballot">
+    <div class="ballot-dock-inner">
+      <div class="dock-picks">
+        <span class="dock-chip"><strong>1st:</strong> <span id="dockR1">Unselected</span></span>
+        <span class="dock-chip"><strong>2nd:</strong> <span id="dockR2">Unselected</span></span>
+        <span class="dock-chip"><strong>3rd:</strong> <span id="dockR3">Unselected</span></span>
+        <span class="dock-chip num"><span id="dockNotes">0</span> Notes</span>
+      </div>
+      <div class="btn-cluster">
+        <button type="button" class="btn btn-sm" id="btnDockCopyLink">Copy Ballot Link</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnDockOpenSubmit">Open Ballot &amp; Submit</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Enlarged Storyboard / Frame Note Dialog -->
+  <dialog id="frameDialog" class="frame-dialog">
+    <div class="dialog-inner">
+      <div class="dialog-bar">
+        <strong id="dlgFrameTitle"></strong>
+        <button type="button" class="btn btn-sm" id="btnCloseDialog">Close</button>
+      </div>
+      <img id="dlgFrameImg" src="media/keyframes/storyboards/shot_01a_oahu_in_sight.webp" alt="Shot 01A · Oʻahu in Sight" />
+      <form id="dlgNoteForm" class="field-stack" style="margin-top: 12px;">
+        <label>
+          Pin a Cultural or Visual Note on This Frame
+          <input type="text" id="inpDlgNote" placeholder="Write your observation about this frame..." />
+        </label>
+        <div class="btn-cluster">
+          <button type="submit" class="btn btn-sm btn-primary">Save Frame Note to Ballot</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="site-config.js"></script>
+  <script src="scripts/data.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>
