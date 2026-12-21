@@ -85,16 +85,18 @@ window.HEEIA_DATA = {
       num: 10,
       shortName: "Carved Koa Relief",
       title: "Carved Koa Wood-Relief & Pyrography",
-      medium: "Hand-chiseled curly Hawaiian koa bas-relief, charred lama blocks & pāwehe burnishing",
+      medium: "Live-action Kanaka kālai lāʻau woodcarver opening → hand-chiseled curly Hawaiian koa bas-relief & pāwehe",
       family: "physical",
       cohort: "new6",
       authorSeedRank: null,
-      s01: "media/styles/Heeia_CarvedKoaRelief_Shot01_1080p.mp4",
+      s01: "media/styles/Heeia_CarvedKoaRelief_Shot01_IRL_Intro_1080p.mp4",
+      s01Direct: "media/styles/Heeia_CarvedKoaRelief_Shot01_1080p.mp4",
       s12: "media/styles/Heeia_CarvedKoaRelief_Shot12B_1080p.mp4",
+      kf01Irl: "media/keyframes/styles/woodcarve_01_irl.webp",
       kf01a: "media/keyframes/styles/woodcarve_01a.webp",
       kf01b: "media/keyframes/styles/woodcarve_01b.webp",
       kf12b: "media/keyframes/styles/woodcarve_12b.webp",
-      strength: "Carved koa timber grain and pāwehe geometric motifs give voyaging canoes and valley ridges museum permanence."
+      strength: "Opens IRL with a Kanaka woodcarver chiseling curly koa before pushing into the living carved koa timber & pāwehe relief."
     },
     {
       id: "sand",

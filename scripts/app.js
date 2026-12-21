@@ -36,6 +36,7 @@
   let curShot = "01"; // '01' | '12b'
   let curMediaMode = "video"; // 'video' | 'kfA' | 'kfB'
   let curStyleIdx = 0; // index into DATA.styles (0..12), shows ONE video at a time
+  let useIrlIntro = true; // default true on styles with s01Direct (e.g. #6 Carved Koa Relief)
   let curEditionId = "en";
   let curMatrixFrame = "kf01a";
   let dialogTargetFrame = null;
@@ -174,7 +175,9 @@
 
   function currentKeyframeForStyle(s) {
     if (curShot === "12b") return s.kf12b;
-    return curMediaMode === "kfB" ? s.kf01b : s.kf01a;
+    if (curMediaMode === "kfB") return s.kf01b;
+    if (useIrlIntro && s.kf01Irl) return s.kf01Irl;
+    return s.kf01a;
   }
 
   function buildStyleRoster() {
@@ -204,7 +207,7 @@
     ul.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-style-idx]");
       if (!btn) return;
-      selectSingleStyle(Number(btn.dataset.styleIdx), true);
+      selectSingleStyle(Number(btn.dataset.styleIdx), false);
     });
 
     // Wire stage rank buttons & auto-saved style note input
@@ -261,7 +264,16 @@
 
     document.getElementById("btnModeKfB").hidden = curShot === "12b";
 
-    const wantVideoSrc = curShot === "01" ? s.s01 : s.s12;
+    const hasIrlOption = Boolean(s.s01Direct) && curShot === "01";
+    const irlGroup = document.getElementById("irlIntroToggleGroup");
+    if (irlGroup) {
+      irlGroup.hidden = !hasIrlOption;
+      document.getElementById("btnKoaWithIrl").classList.toggle("btn-active", useIrlIntro);
+      document.getElementById("btnKoaDirectOnly").classList.toggle("btn-active", !useIrlIntro);
+    }
+
+    const s01Chosen = (hasIrlOption && !useIrlIntro) ? s.s01Direct : s.s01;
+    const wantVideoSrc = curShot === "01" ? s01Chosen : s.s12;
     const wantImgSrc = currentKeyframeForStyle(s);
 
     if (curMediaMode === "video") {
@@ -1147,6 +1159,28 @@
 
   function checkHashSharedBallot() {
     const h = window.location.hash || "";
+    if (h.startsWith("#style=")) {
+      const params = new URLSearchParams(h.slice(1));
+      const target = (params.get("style") || "").trim().toLowerCase();
+      const shotParam = (params.get("shot") || "").trim().toLowerCase();
+      if (shotParam === "12b" || shotParam === "01") {
+        curShot = shotParam;
+        document.getElementById("btnShot01").classList.toggle("btn-active", curShot === "01");
+        document.getElementById("btnShot12").classList.toggle("btn-active", curShot === "12b");
+      }
+      let foundIdx = DATA.styles.findIndex((s) => s.id.toLowerCase() === target);
+      if (foundIdx < 0 && /^\d+$/.test(target)) {
+        const oneBased = Number(target) - 1;
+        if (oneBased >= 0 && oneBased < DATA.styles.length) foundIdx = oneBased;
+      }
+      if (foundIdx >= 0) {
+        curStyleIdx = foundIdx;
+        useIrlIntro = params.get("intro") !== "direct";
+        switchTab("styles");
+        renderSingleStage(false);
+      }
+      return;
+    }
     if (!h.startsWith("#review=")) return;
     try {
       viewingShared = decodeBallotFromHash(h.slice("#review=".length));
@@ -1191,8 +1225,28 @@
     // Wire Single-Video Style Viewer Controls
     document.getElementById("btnShot01").addEventListener("click", () => setComparisonShot("01"));
     document.getElementById("btnShot12").addEventListener("click", () => setComparisonShot("12b"));
-    document.getElementById("btnPrevStyle").addEventListener("click", () => selectSingleStyle(curStyleIdx - 1, true));
-    document.getElementById("btnNextStyle").addEventListener("click", () => selectSingleStyle(curStyleIdx + 1, true));
+    document.getElementById("btnPrevStyle").addEventListener("click", () => selectSingleStyle(curStyleIdx - 1, false));
+    document.getElementById("btnNextStyle").addEventListener("click", () => selectSingleStyle(curStyleIdx + 1, false));
+
+    document.getElementById("btnKoaWithIrl").addEventListener("click", () => {
+      useIrlIntro = true;
+      renderSingleStage(false);
+    });
+    document.getElementById("btnKoaDirectOnly").addEventListener("click", () => {
+      useIrlIntro = false;
+      renderSingleStage(false);
+    });
+
+    document.getElementById("btnCopyThisStyleLink").addEventListener("click", async () => {
+      const s = currentStyle();
+      const shotPart = curShot === "12b" ? "&shot=12b" : "";
+      const url = window.location.origin + window.location.pathname + "#style=" + s.id + shotPart;
+      history.replaceState(null, "", "#style=" + s.id + shotPart);
+      await navigator.clipboard.writeText(url);
+      showToast("Copied direct link to #" + (curStyleIdx + 1) + " " + s.shortName + "!");
+    });
+
+    window.addEventListener("hashchange", checkHashSharedBallot);
 
     // Left/Right arrow stepping when viewing Tab 1 outside form fields/tabs
     document.addEventListener("keydown", (e) => {
@@ -1202,10 +1256,10 @@
       if (document.activeElement && document.activeElement.classList.contains("tab-btn")) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        selectSingleStyle(curStyleIdx - 1, true);
+        selectSingleStyle(curStyleIdx - 1, false);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        selectSingleStyle(curStyleIdx + 1, true);
+        selectSingleStyle(curStyleIdx + 1, false);
       }
     });
 
